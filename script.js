@@ -1,5 +1,6 @@
 let target = 0;
 let attempt = 0;
+let gameOver = true;
 
 const guessInput = document.getElementById("guess-value");
 const guessBtn = document.getElementById("guess-btn");
@@ -14,7 +15,10 @@ restartBtn.style.display = "inline";
 attemptText.innerHTML = "0";
 result.innerHTML = "";
 
-restartBtn.onclick = function(){
+// Restart Button
+restartBtn.onclick = function () {
+
+    gameOver = false;
 
     target = Math.floor(Math.random() * 20) + 1;
 
@@ -29,61 +33,80 @@ restartBtn.onclick = function(){
     guessInput.focus();
 
     restartBtn.style.display = "none";
-
     guessBtn.style.display = "inline";
 
-    console.log(target);   // remove if your teacher doesn't want it
+    console.log(target); // Remove before submitting if required
 };
 
-guessBtn.onclick = function(){
+// Guess Button
+guessBtn.onclick = function () {
+
+    if (gameOver) {
+        return;
+    }
 
     let value = guessInput.value;
 
-    if(value == "" || isNaN(value))
+    if (value == "" || isNaN(value)) {
         return;
+    }
 
     value = Number(value);
 
-    attempt++;
+    // Only allow numbers 1-20
+    if (value < 1 || value > 20) {
+        result.innerHTML = "Please enter a number between 1 and 20.";
+        guessInput.value = "";
+        guessInput.focus();
+        return;
+    }
 
+    attempt++;
     attemptText.innerHTML = attempt;
 
-    if(value > target){
-
+    if (value > target) {
         result.innerHTML = value + " is too high";
-
     }
-    else if(value < target){
-
+    else if (value < target) {
         result.innerHTML = value + " is too low";
-
     }
-    else{
-
+    else {
         result.innerHTML = "You WIN";
+
+        gameOver = true;
 
         guessBtn.style.display = "none";
         restartBtn.style.display = "inline";
+
+        guessInput.value = "";
 
         return;
     }
 
-    if(attempt >= 5){
+    // Lose after 5 wrong attempts
+    if (attempt >= 5) {
 
         result.innerHTML = "You LOSE";
 
+        gameOver = true;
+
         guessBtn.style.display = "none";
         restartBtn.style.display = "inline";
+
+        guessInput.value = "";
+
+        return;
     }
 
     guessInput.value = "";
-
     guessInput.focus();
 };
 
-guessInput.addEventListener("keypress", function(event) {
+// Press Enter to Guess
+guessInput.addEventListener("keydown", function (event) {
 
     if (event.key === "Enter") {
+        event.preventDefault();
         guessBtn.click();
     }
 
